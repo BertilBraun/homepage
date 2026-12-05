@@ -986,6 +986,30 @@
             </div>
           </article>
 
+          <article class="tile wide media-right" data-open="lean" data-tags="language publication">
+            <figure class="tile-media diagram-media">
+              <img src="assets/lean-prover-loop.webp" alt="The training loop: a curriculum picks statements, best-first search with a policy, Lean and a value model tries to prove them, the search trees are labelled, and the models are trained and served again" loading="lazy" decoding="async">
+            </figure>
+            <div class="tile-body">
+              <span class="kicker">Formal reasoning · Reinforcement learning · Technical report</span>
+              <h4>Lean 4 Prover with Search and Reinforcement Learning</h4>
+              <p>
+                A complete step-by-step prover for Lean 4, built and trained on rented consumer GPUs. A 4B
+                policy writes an explanation and a block of tactics, a 2B value model ranks proof states,
+                and best-first search combines them while Lean checks every step. Training on its own
+                search trees raised the share of held-out problems it proves from 36% to 62%; a
+                matched-budget study then compared expert iteration with several GRPO reward designs.
+              </p>
+              <div class="chips">
+                <a class="chip paper" href="https://github.com/BertilBraun/LLM-Search-Lean-Proofs/releases/download/report-v1/lean-prover-search-rl-report.pdf" target="_blank" rel="noopener" data-stop>Technical report</a>
+                <span class="chip">Best-first search</span>
+                <span class="chip">Expert iteration · GRPO</span>
+                <span class="chip">Learned value model</span>
+              </div>
+              <a class="cue" href="/projects/lean-prover/" data-project-link="lean">Project details, results &amp; models →</a>
+            </div>
+          </article>
+
           <article class="tile" data-open="llm-eval" data-tags="language publication">
             <span class="thumb fit diagram-media"><img src="assets/llm-eval-card.svg" alt="Candidate outputs are compared in both orders by multiple language-model judges and aggregated into an Elo ranking" loading="lazy" decoding="async"></span>
             <div class="tile-body">
@@ -1356,6 +1380,77 @@
             <img src="assets/temporal.webp" alt="Temporal-Light dashboard listing workflows and their live event streams">
           </button>
           <figcaption>Temporal-Light's dashboard. Click to enlarge.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-lean" data-kicker="Formal reasoning · Reinforcement learning · Technical report">
+    <div class="cols">
+      <div>
+        <section class="detail-section">
+          <h3>Project thesis</h3>
+          <p>
+            Formal proofs give reinforcement learning an exact reward: Lean either accepts a proof or
+            it does not. The project asks whether one person can build a complete search-based prover
+            on hardware anyone can rent, and which parts of the standard recipe of search, a learned
+            value model and RL on the system's own searches actually matter at that scale.
+          </p>
+        </section>
+        <section class="detail-section">
+          <h3>What was built</h3>
+          <ul>
+            <li>A Qwen3.5-4B policy that reads a Lean proof state and writes a short explanation followed by a block of tactics.</li>
+            <li>A Qwen3.5-2B value model that estimates how many steps a state is from a proof, or that it is a dead end.</li>
+            <li>Best-first search over proof states with Lean checking every tactic, plus a pool of 68.6k verified training problems and a curriculum.</li>
+            <li>A closed loop on four RTX 3090s that searches, labels its search trees, trains the policy and value model, and serves the new weights, with training and serving sharing the GPUs.</li>
+          </ul>
+        </section>
+        <section class="detail-section">
+          <h3>Evidence</h3>
+          <ul>
+            <li><strong>First RL run:</strong> the share of 2,000 held-out problems from the training distribution that the system proves rose from 36% to 62%, for about $75 of rental.</li>
+            <li><strong>Matched-budget study:</strong> five training recipes with the same number of generated search tokens. At the full budget expert iteration and the best GRPO reward finished close (1,049 and 1,059 of 2,000); GRPO was ahead at half the budget.</li>
+            <li><strong>The value model mattered:</strong> swapping in the trained value model added about 8 points with either policy, roughly 30% of the first run's gain.</li>
+            <li><strong>Reward design:</strong> each step-by-step reward favoured a different unwanted habit, and a cheap evaluation used during training ranked the recipes wrongly.</li>
+          </ul>
+        </section>
+        <section class="detail-section">
+          <h3>What the report establishes</h3>
+          <p>
+            The report documents the system, both RL stages and what each experiment does and does not
+            show. Each comparison rests on a single training run, and the gains transfer only partly
+            outside the training distribution: about 6 points on miniF2F-valid. It is a small, cheap
+            research system, not a state-of-the-art prover.
+          </p>
+        </section>
+        <section class="detail-section">
+          <h3>Report and artifacts</h3>
+          <p class="cite">
+            Bertil Braun. <span class="t">Training a 4B Lean Prover with Search and Reinforcement Learning:
+            A Matched-Budget Comparison of Expert Iteration and GRPO.</span> Technical report, 2026.
+          </p>
+        <div class="actions">
+          <a class="btn paper-link" href="https://github.com/BertilBraun/LLM-Search-Lean-Proofs/releases/download/report-v1/lean-prover-search-rl-report.pdf" target="_blank" rel="noopener">Report</a>
+          <a class="btn" href="https://github.com/BertilBraun/LLM-Search-Lean-Proofs" target="_blank" rel="noopener">GitHub repo</a>
+          <a class="btn" href="https://huggingface.co/BertilBraun/lean4-prover-qwen3.5-4b-grpo-lora" target="_blank" rel="noopener">First-run models</a>
+          <a class="btn" href="https://huggingface.co/BertilBraun/lean4-prover-qwen3.5-4b-followup-arms-lora" target="_blank" rel="noopener">Study models</a>
+          <a class="btn" href="https://huggingface.co/datasets/BertilBraun/lean4-search-grpo-qwen3.5-4b" target="_blank" rel="noopener">Search trees &amp; data</a>
+        </div>
+        </section>
+      </div>
+      <div class="modal-media">
+        <figure>
+          <button class="shot" type="button" data-src="assets/lean-prover-loop.webp" data-caption="Figure 1 from the report: the training loop. The curriculum picks statements, best-first search tries to prove them, the search trees are labelled with the proof graph, and at each pause the policy and value model are trained and served as the next version.">
+            <img src="assets/lean-prover-loop.webp" alt="Diagram of the training loop: curriculum, best-first search, labelled search trees, training and serving">
+          </button>
+          <figcaption>The training loop. Click to enlarge.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-src="assets/lean-prover-results.webp" data-caption="Figure 5 from the report: problems solved of 2,000 held out against generated training tokens, for each training recipe of the matched-budget study. The dashed line marks the first run's final system, trained with a different recipe and more tokens.">
+            <img src="assets/lean-prover-results.webp" alt="Line chart: problems solved against generated training tokens for each training recipe">
+          </button>
+          <figcaption>Matched-budget results. Click to enlarge.</figcaption>
         </figure>
       </div>
     </div>
@@ -1914,6 +2009,14 @@
       </article>
       <article class="writing-item">
         <div>
+          <p class="writing-meta">Technical report · Formal reasoning · 2026</p>
+          <h3>Training a 4B Lean Prover with Search and Reinforcement Learning: A Matched-Budget Comparison of Expert Iteration and GRPO</h3>
+          <p class="writing-summary">A search-based Lean 4 prover trained on consumer GPUs, and a controlled comparison of expert iteration and GRPO reward designs.</p>
+        </div>
+        <a class="btn paper-link" href="https://github.com/BertilBraun/LLM-Search-Lean-Proofs/releases/download/report-v1/lean-prover-search-rl-report.pdf" target="_blank" rel="noopener">Technical report</a>
+      </article>
+      <article class="writing-item">
+        <div>
           <p class="writing-meta">Technical report · LLM infrastructure · 2026</p>
           <h3>LLM-Light: Artifact-Addressed Execution for a Fixed LLM Experiment Pipeline</h3>
           <p class="writing-summary">Artifact-addressed experiment reuse, bounded GPU execution, and relaunch recovery for language-model training and evaluation.</p>
@@ -1996,6 +2099,12 @@
           title: 'Voice-Light — Full-Duplex Streaming Voice Agent — Bertil Braun',
           heading: 'Voice-Light — Full-Duplex Streaming Voice Agent',
           description: 'A live full-duplex voice agent spanning conversational training data, model adaptation, causal evaluation, interruption-aware control, and two-GPU streaming deployment, documented in an arXiv report.'
+        },
+        'lean': {
+          path: '/projects/lean-prover/',
+          title: 'Lean 4 Prover with Search and Reinforcement Learning — Bertil Braun',
+          heading: 'Lean 4 Prover with Search and Reinforcement Learning',
+          description: 'A complete step-by-step Lean 4 prover trained on rented consumer GPUs: a 4B policy, a 2B value model and best-first search, raised from 36% to 62% of held-out problems, with a matched-budget comparison of expert iteration and GRPO.'
         },
         'llm-eval': {
           path: '/projects/scalable-llm-evaluation/',

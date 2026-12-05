@@ -28,6 +28,11 @@ PAGE_ROUTES = (
         description='An experiment system that keeps end-to-end LLM configurations self-contained while reusing compatible work, scheduling concurrent GPU stages, and preserving progress across relaunches.',
     ),
     PageRoute(
+        path='/projects/lean-prover/',
+        title='Lean 4 Prover with Search and Reinforcement Learning — Bertil Braun',
+        description='A complete step-by-step Lean 4 prover trained on rented consumer GPUs: a 4B policy, a 2B value model and best-first search, raised from 36% to 62% of held-out problems, with a matched-budget comparison of expert iteration and GRPO.',
+    ),
+    PageRoute(
         path='/projects/agentic-llm-systems/',
         title='Agentic LLM Systems — Bertil Braun',
         description='Three distinct systems: self-hosted durable workflows, an evidence-gated coding runtime, and an independent voice-first multi-agent narrator built with A2A and MCP.',
