@@ -1024,7 +1024,7 @@
             </div>
           </article>
 
-          <article class="tile wide media-right" data-open="gybelock" data-tags="live publication">
+          <article class="tile wide span2 media-right" data-open="gybelock" data-tags="live publication">
             <figure class="tile-media">
               <button class="shot" type="button" data-stop
                       data-src="assets/gybelock.webp"
@@ -1052,6 +1052,21 @@
                 <span class="chip">Pose + multi-object tracking</span>
               </div>
               <a class="cue" href="/projects/gybelock/" data-project-link="gybelock">System, evaluation &amp; artifacts →</a>
+            </div>
+          </article>
+
+          <article class="tile" data-open="speech-projection" data-tags="language">
+            <span class="thumb fit diagram-media"><img src="assets/speech-projection-card.svg" alt="Audio passes through a frozen Whisper encoder and a small trained projector into a frozen Qwen language model" loading="lazy" decoding="async"></span>
+            <div class="tile-body">
+              <span class="kicker">Speech · Multimodal LLMs · Open datasets</span>
+              <h4>Speech Projection into a Frozen LLM</h4>
+              <p>A 2.9M-parameter projector feeds Whisper audio features straight into a frozen Qwen3.5-2B. Replies became more tone-aware than with plain speech recognition but less grounded, pointing to recognition plus an acoustic tone classifier as the practical path. Released with 20,000 paired emotional speech clips.</p>
+              <div class="chips">
+                <span class="chip">Modality projection</span>
+                <span class="chip">Synthetic speech data</span>
+                <span class="chip">Hugging Face datasets</span>
+              </div>
+              <a class="cue" href="/projects/speech-llm-projection/" data-project-link="speech-projection">Results, data &amp; code →</a>
             </div>
           </article>
 
@@ -1127,7 +1142,7 @@
         <a href="https://github.com/BertilBraun" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/bertil-braun" target="_blank" rel="noopener">LinkedIn</a>
       </span>
-      <span>Last updated September 2026</span>
+      <span>Last updated December 2026</span>
     </footer>
   </div>
 
@@ -1590,6 +1605,82 @@
     </div>
   </template>
 
+  <template id="tpl-speech-projection" data-kicker="Speech · Multimodal LLMs · Open datasets">
+    <div class="cols">
+      <div>
+        <section class="detail-section">
+          <h3>Project thesis</h3>
+          <p>
+            Voice agents usually transcribe speech first, which throws away how something was said.
+            This study asks whether a small trainable projector can instead pass frozen speech-encoder
+            features directly into a frozen text LLM, and whether that keeps both what the user said
+            and how they said it.
+          </p>
+        </section>
+        <section class="detail-section">
+          <h3>What was built</h3>
+          <ul>
+            <li>A 2.89M-parameter MLP that maps Whisper Small features, pooled to 10 tokens per second, into Qwen3.5-2B's input embeddings. Both models stay frozen; only the projector trains.</li>
+            <li>A teacher-distillation setup: the projector learns to reproduce Qwen's own replies to the true transcript and history, with tone-aware targets for emotional speech.</li>
+            <li>A resumable generation pipeline for paired emotional speech: everyday situations, identical words spoken in two plausible contrasting tones, and tone-conditioned replies.</li>
+            <li>A separate logistic-regression tone classifier on the same frozen Whisper features, used for an ASR-plus-tone baseline.</li>
+            <li>Training on 38,193 examples on a single RTX 3090, with blind model-assisted reviews of single- and multi-turn replies against transcript and ASR pipelines.</li>
+          </ul>
+        </section>
+        <section class="detail-section">
+          <h3>Evidence</h3>
+          <ul>
+            <li><strong>Audio carries tone:</strong> the projector preferred matching over swapped emotional audio in 35 of 40 same-text pairs, and its replies scored higher than plain ASR on tone helpfulness.</li>
+            <li><strong>Grounding suffers:</strong> on ordinary conversation, reviewers preferred the ASR reply in 12 of 48 pairs and the speech reply in two. Over four-turn conversations, the projector gave a useful concrete next step in none of six branches.</li>
+            <li><strong>A simpler path works:</strong> the tone classifier labelled all 440 held-out synthetic clips correctly after a few seconds of CPU fitting, and ASR plus predicted tone also improved tone helpfulness over plain ASR with a smaller estimated grounding cost.</li>
+          </ul>
+        </section>
+        <section class="detail-section">
+          <h3>What the study establishes</h3>
+          <p>
+            Acoustic information survives the projector; reliably preserving conversational content
+            is the bottleneck. For practical voice agents, recognition plus explicit acoustic cues is
+            the more promising design. All emotional speech is synthetic with intended labels, and
+            reviewers were models rather than a human listening panel, so the results are bounded
+            evidence, not a general ranking of architectures.
+          </p>
+        </section>
+        <section class="detail-section">
+          <h3>Data and code</h3>
+          <p>
+            Both emotional collections are public: 10,000 examples each, with original audio, paired
+            deliveries, and teacher replies, verified file by file after upload.
+          </p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/BertilBraun/speech-llm-projection" target="_blank" rel="noopener">GitHub &amp; report</a>
+          <a class="btn" href="https://huggingface.co/datasets/BertilBraun/neu-paired-emotional-speech" target="_blank" rel="noopener">Neu speech dataset</a>
+          <a class="btn" href="https://huggingface.co/datasets/BertilBraun/qwen-paired-emotional-speech" target="_blank" rel="noopener">Qwen speech dataset</a>
+        </div>
+        </section>
+      </div>
+      <div class="modal-media">
+        <figure>
+          <button class="shot" type="button" data-src="assets/speech-projection-card.svg" data-caption="Frozen Whisper features are pooled to 10 Hz and projected into Qwen's input embeddings next to ordinary text tokens. Only the small projector is trained.">
+            <img src="assets/speech-projection-card.svg" alt="Audio passes through a frozen Whisper encoder and a trained projector into a frozen Qwen language model">
+          </button>
+          <figcaption>The speech projection path. Click to enlarge.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-src="assets/speech-projection-tradeoff.webp" data-caption="Differences from plain ASR on 64 synthetic emotional replies, with 95% bootstrap intervals. Both the projector and ASR plus predicted tone gain on tone helpfulness; neither shows a grounding benefit.">
+            <img src="assets/speech-projection-tradeoff.webp" alt="Interval plot: tone helpfulness and factual grounding differences from plain ASR for the speech projector and ASR plus predicted tone">
+          </button>
+          <figcaption>Tone gains versus grounding. Click to enlarge.</figcaption>
+        </figure>
+        <figure>
+          <button class="shot" type="button" data-src="assets/speech-projection-alignment.webp" data-caption="Teacher-imitation loss and reference similarity for the projector and the transcript and ASR baselines. The projector imitates emotional targets best, yet ASR plus tone stays closer to the reference replies.">
+            <img src="assets/speech-projection-alignment.webp" alt="Bar charts of ordinary and emotional teacher loss and emotional reference similarity across pipelines">
+          </button>
+          <figcaption>Teacher imitation and reference similarity. Click to enlarge.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </template>
+
   <template id="tpl-gnn" data-kicker="Graph reinforcement learning · arXiv report">
     <div class="cols">
       <div>
@@ -1918,6 +2009,12 @@
           title: 'GybeLock — Offline Windsurfing Video Tracking — Bertil Braun',
           heading: 'GybeLock — Windsurfing Video Intelligence',
           description: 'An offline computer-vision system that preserves rider identity through difficult windsurfing footage and produces stable rider-focused videos in a live application, documented in an arXiv report.'
+        },
+        'speech-projection': {
+          path: '/projects/speech-llm-projection/',
+          title: 'Speech Projection into a Frozen LLM — Bertil Braun',
+          heading: 'Speech Projection into a Frozen LLM',
+          description: 'A study of projecting frozen Whisper features into a frozen Qwen language model, comparing tone sensitivity and grounding against ASR pipelines, released with 20,000 paired emotional speech clips.'
         },
         'gnn': {
           path: '/projects/traffic-signal-control/',

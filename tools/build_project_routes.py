@@ -48,6 +48,11 @@ PAGE_ROUTES = (
         description='An offline computer-vision system that preserves rider identity through difficult windsurfing footage and produces stable rider-focused videos in a live application, documented in an arXiv report.',
     ),
     PageRoute(
+        path='/projects/speech-llm-projection/',
+        title='Speech Projection into a Frozen LLM — Bertil Braun',
+        description='A study of projecting frozen Whisper features into a frozen Qwen language model, comparing tone sensitivity and grounding against ASR pipelines, released with 20,000 paired emotional speech clips.',
+    ),
+    PageRoute(
         path='/projects/traffic-signal-control/',
         title='Graph-Based Traffic Signal Control — Bertil Braun',
         description='A graph-based reinforcement-learning controller that applies one learned movement-scoring model across road networks with different junction layouts and legal signal phases.',
